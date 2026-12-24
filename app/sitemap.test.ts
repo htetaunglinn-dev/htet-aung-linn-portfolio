@@ -27,14 +27,14 @@ describe('sitemap', () => {
     }
   });
 
-  it('includes expected sections: home, about, experience, skills, projects, contact', () => {
+  it('includes expected sections: home, about, work, tools, projects, contact', () => {
     const result = sitemap();
     const urls = result.map((e) => e.url);
 
     expect(urls).toContain(BASE_URL);
     expect(urls).toContain(`${BASE_URL}/#about`);
-    expect(urls).toContain(`${BASE_URL}/#experience`);
-    expect(urls).toContain(`${BASE_URL}/#skills`);
+    expect(urls).toContain(`${BASE_URL}/#work`);
+    expect(urls).toContain(`${BASE_URL}/#tools`);
     expect(urls).toContain(`${BASE_URL}/#projects`);
     expect(urls).toContain(`${BASE_URL}/#contact`);
   });

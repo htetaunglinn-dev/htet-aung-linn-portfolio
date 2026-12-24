@@ -1,207 +1,87 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { getScrollTarget } from '@/app/lib/scroll-utils';
-import { setScrollLocked, smoothScrollTo } from '@/app/lib/smooth-scroll';
+import { useEffect, useState } from 'react';
 
-const NAV_ITEMS = [
-  { id: 'about', label: 'About' },
-  { id: 'skills', label: 'Skills' },
-  { id: 'experience', label: 'Experience' },
+const LINKS = [
+  { id: 'work', label: 'Work' },
   { id: 'projects', label: 'Projects' },
+  { id: 'about', label: 'About' },
   { id: 'contact', label: 'Contact' },
 ];
 
-const SECTIONS = ['home', ...NAV_ITEMS.map((item) => item.id)];
-
 export default function Navigation() {
-  const [activeSection, setActiveSection] = useState('home');
+  const [active, setActive] = useState('');
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   useEffect(() => {
-    let ticking = false;
+    const onScroll = () => setIsScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
 
-    const handleScroll = () => {
-      if (!ticking) {
-        window.requestAnimationFrame(() => {
-          setIsScrolled(window.scrollY > 50);
+    // The section crossing the middle of the screen is the current one.
+    const observer = new IntersectionObserver(
+      (entries) => entries.forEach((entry) => entry.isIntersecting && setActive(entry.target.id)),
+      { rootMargin: '-45% 0px -50% 0px' }
+    );
+    document.querySelectorAll('main section[id]').forEach((section) => observer.observe(section));
 
-          const scrollPosition = window.scrollY + 100;
-
-          for (const section of SECTIONS) {
-            const element = document.getElementById(section);
-            if (element) {
-              const { offsetTop, offsetHeight } = element;
-              if (scrollPosition >= offsetTop && scrollPosition < offsetTop + offsetHeight) {
-                setActiveSection(section);
-                break;
-              }
-            }
-          }
-
-          ticking = false;
-        });
-        ticking = true;
-      }
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      observer.disconnect();
     };
-
-    handleScroll();
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
   useEffect(() => {
-    setScrollLocked(isMenuOpen);
     if (!isMenuOpen) return;
-
-    const closeOnEscape = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setIsMenuOpen(false);
-    };
-    window.addEventListener('keydown', closeOnEscape);
-    return () => {
-      window.removeEventListener('keydown', closeOnEscape);
-      setScrollLocked(false);
-    };
+    const onKeyDown = (event: KeyboardEvent) => event.key === 'Escape' && setIsMenuOpen(false);
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
   }, [isMenuOpen]);
 
-  const scrollToSection = (sectionId: string) => {
-    // Unlock right away: the menu's effect only runs after this scroll has started.
-    setScrollLocked(false);
-    setIsMenuOpen(false);
-    const element = document.getElementById(sectionId);
-    if (element) {
-      const navHeight = 72; // Fixed nav height offset
-      const elementPosition = element.getBoundingClientRect().top + window.scrollY;
-      const target = getScrollTarget(sectionId, elementPosition, navHeight);
-      smoothScrollTo(target);
-    }
-  };
-
   return (
-    <>
-      <nav
-        className={`fixed left-0 right-0 z-50 flex justify-center px-4 transition-all duration-500 ${
-          isScrolled ? 'top-3' : 'top-5'
-        }`}
-      >
-        <div
-          className={`relative w-full flex items-center justify-between gap-6 rounded-full border transition-all duration-500 ${
-            isScrolled
-              ? 'max-w-4xl pl-5 pr-2 py-2 bg-black/55 border-[#4169E1]/25 backdrop-blur-xl shadow-[0_8px_40px_rgba(0,0,0,0.6),0_0_30px_rgba(65,105,225,0.15)]'
-              : 'max-w-6xl pl-6 pr-2.5 py-2.5 bg-white/[0.02] border-white/10 backdrop-blur-sm'
-          }`}
+    <header className={`site-header ${isScrolled || isMenuOpen ? 'is-solid' : ''}`}>
+      <nav aria-label="Main" className="shell flex h-[72px] items-center justify-between">
+        <a href="#home" className="focus-ring rounded-md text-[17px] font-semibold text-white">
+          Htet Aung Linn
+        </a>
+
+        <ul className="hidden items-center gap-1 md:flex">
+          {LINKS.map(({ id, label }) => (
+            <li key={id}>
+              <a
+                href={`#${id}`}
+                aria-current={active === id ? 'location' : undefined}
+                className="focus-ring block rounded-lg px-4 py-2.5 text-[15px] text-soft transition-colors hover:text-white aria-[current]:text-white"
+              >
+                {label}
+              </a>
+            </li>
+          ))}
+        </ul>
+
+        <button
+          type="button"
+          aria-expanded={isMenuOpen}
+          aria-controls="mobile-menu"
+          onClick={() => setIsMenuOpen((value) => !value)}
+          className="focus-ring -mr-3 h-11 rounded-lg px-3 text-[15px] font-medium text-white md:hidden"
         >
-          {/* Brand: name set as a wordmark */}
-          <button
-            onClick={() => scrollToSection('home')}
-            className="group shrink-0 cursor-pointer"
-            aria-label="Back to top"
-          >
-            <span className="font-logo text-base md:text-lg font-extrabold uppercase tracking-[0.04em] bg-gradient-to-r from-[#5a7dee] to-[#4169E1] bg-clip-text text-transparent drop-shadow-[0_0_12px_rgba(65,105,225,0.45)] group-hover:from-[#4169E1] group-hover:to-[#5a7dee] transition-colors">
-              Htet Aung Linn
-            </span>
-          </button>
-
-          {/* Desktop links with a glowing pill under the active one */}
-          <div className="hidden md:flex items-center gap-1">
-            {NAV_ITEMS.map((item) => {
-              const isActive = activeSection === item.id;
-              return (
-                <button
-                  key={item.id}
-                  onClick={() => scrollToSection(item.id)}
-                  aria-current={isActive ? 'true' : undefined}
-                  className={`relative px-4 py-2 rounded-full text-sm font-medium transition-colors duration-300 cursor-pointer ${
-                    isActive ? 'text-white' : 'text-gray-400 hover:text-white'
-                  }`}
-                >
-                  <span
-                    aria-hidden="true"
-                    className={`absolute inset-0 rounded-full bg-[#4169E1]/15 border border-[#4169E1]/40 shadow-[0_0_18px_rgba(65,105,225,0.35)] transition-all duration-300 ${
-                      isActive ? 'opacity-100 scale-100' : 'opacity-0 scale-75'
-                    }`}
-                  />
-                  <span className="relative">{item.label}</span>
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => scrollToSection('contact')}
-              className="hidden sm:inline-flex items-center gap-2 px-5 py-2 bg-[#4169E1] hover:bg-[#3454b4] text-white rounded-full transition-all duration-300 hover:scale-105 text-sm font-semibold cursor-pointer shadow-[0_0_20px_rgba(65,105,225,0.45)]"
-            >
-              Get in Touch
-              <span aria-hidden="true">→</span>
-            </button>
-
-            {/* Mobile menu toggle */}
-            <button
-              onClick={() => setIsMenuOpen((open) => !open)}
-              aria-label={isMenuOpen ? 'Close menu' : 'Open menu'}
-              aria-expanded={isMenuOpen}
-              className="md:hidden relative w-10 h-10 rounded-full border border-[#4169E1]/30 bg-[#4169E1]/10 flex items-center justify-center cursor-pointer"
-            >
-              <span
-                className={`absolute w-4 h-px bg-white transition-transform duration-300 ${
-                  isMenuOpen ? 'rotate-45' : '-translate-y-1'
-                }`}
-              />
-              <span
-                className={`absolute w-4 h-px bg-white transition-transform duration-300 ${
-                  isMenuOpen ? '-rotate-45' : 'translate-y-1'
-                }`}
-              />
-            </button>
-          </div>
-
-          {/* Scroll progress: a beam of light along the capsule's lower edge */}
-          <div aria-hidden="true" className="absolute left-6 right-6 -bottom-px h-px overflow-hidden rounded-full">
-            <div
-              data-page-progress
-              className="h-full w-full origin-left bg-gradient-to-r from-transparent via-[#5a7dee] to-[#4169E1] shadow-[0_0_10px_rgba(65,105,225,0.9)]"
-              style={{ transform: 'scaleX(var(--page-progress, 0))' }}
-            />
-          </div>
-        </div>
+          {isMenuOpen ? 'Close' : 'Menu'}
+        </button>
       </nav>
 
-      {/* Mobile menu overlay */}
-      <div
-        className={`md:hidden fixed inset-0 z-40 bg-black/85 backdrop-blur-xl transition-opacity duration-500 ${
-          isMenuOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
-        }`}
-        aria-hidden={!isMenuOpen}
-      >
-        <div className="h-full flex flex-col items-center justify-center gap-2 px-6">
-          {NAV_ITEMS.map((item, index) => (
-            <button
-              key={item.id}
-              onClick={() => scrollToSection(item.id)}
-              tabIndex={isMenuOpen ? 0 : -1}
-              className={`group flex items-baseline gap-4 py-3 text-4xl font-serif font-bold transition-all duration-500 cursor-pointer ${
-                isMenuOpen ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'
-              } ${activeSection === item.id ? 'text-[#5a7dee]' : 'text-white'}`}
-              style={{ transitionDelay: isMenuOpen ? `${100 + index * 60}ms` : '0ms' }}
-            >
-              <span className="text-xs font-sans tracking-[0.3em] text-[#4169E1]">0{index + 1}</span>
-              {item.label}
-            </button>
+      {isMenuOpen && (
+        <ul id="mobile-menu" className="shell pb-6 md:hidden">
+          {LINKS.map(({ id, label }) => (
+            <li key={id} className="border-t border-white/8">
+              <a href={`#${id}`} onClick={() => setIsMenuOpen(false)} className="focus-ring block py-4 text-lg text-white">
+                {label}
+              </a>
+            </li>
           ))}
-          <button
-            onClick={() => scrollToSection('contact')}
-            tabIndex={isMenuOpen ? 0 : -1}
-            className={`mt-8 px-8 py-3 bg-[#4169E1] text-white rounded-full font-semibold shadow-[0_0_24px_rgba(65,105,225,0.5)] transition-all duration-500 cursor-pointer ${
-              isMenuOpen ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'
-            }`}
-            style={{ transitionDelay: isMenuOpen ? '420ms' : '0ms' }}
-          >
-            Get in Touch →
-          </button>
-        </div>
-      </div>
-    </>
+        </ul>
+      )}
+    </header>
   );
 }

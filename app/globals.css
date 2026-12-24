@@ -1,155 +1,288 @@
 @import "tailwindcss";
 
 :root {
-  --background: #0a0a0a;
-  --foreground: #f5f5f5;
-  --primary: #4169e1;
-  --secondary: #3454b4;
-  --accent: #5a7dee;
-  --text-muted: #a0a0a0;
+  --background: #08090b;
+  --soft: #b3b7c1;
+  --accent: #8fabff;
 }
 
 @theme inline {
   --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-primary: var(--primary);
-  --color-secondary: var(--secondary);
+  --color-soft: var(--soft);
   --color-accent: var(--accent);
-  --color-text-muted: var(--text-muted);
-  --font-sans: var(--font-inter);
-  --font-serif: var(--font-playfair);
+  --font-sans: var(--font-geist);
+  --font-mono: var(--font-geist-mono);
 }
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 24px;
+  color-scheme: dark;
 }
 
 body {
   background: var(--background);
-  color: var(--foreground);
-  font-family:
-    var(--font-inter),
-    system-ui,
-    -apple-system,
-    sans-serif;
-  overflow-x: hidden;
-  user-select: none;
+  color: #ededef;
+  font-family: var(--font-geist), system-ui, sans-serif;
 }
 
-/* Sections sit above the fixed cosmos background */
+/* Content sits above the fixed universe */
 main {
   position: relative;
   isolation: isolate;
+  /* Keeps loose text legible when a star or planet drifts behind it */
+  text-shadow:
+    0 0 3px rgba(0, 0, 0, 0.9),
+    0 0 16px rgba(0, 0, 0, 0.7);
 }
 
-/* Parallax Layer Performance */
-.parallax-layer {
-  will-change: transform;
-  transform: translateZ(0);
-  backface-visibility: hidden;
-}
-
-/* Smooth parallax transitions */
-.parallax-smooth {
-  transition: transform 0.1s ease-out;
-}
-
-/* 3D Depth Effect */
-.depth-layer-1 {
-  transform: translateZ(100px);
-}
-
-.depth-layer-2 {
-  transform: translateZ(50px);
-}
-
-.depth-layer-3 {
-  transform: translateZ(25px);
-}
-
-h1,
-h2,
-h3 {
-  font-family: var(--font-playfair), Georgia, serif;
+main b {
+  color: #fff;
+  font-weight: 500;
 }
 
 ::selection {
-  background: var(--primary);
-  color: var(--background);
+  background: #3b5fd9;
+  color: #fff;
 }
 
-/* Custom Animations */
-@keyframes float {
-  0%,
-  100% {
-    transform: translateY(0px);
-  }
-  50% {
-    transform: translateY(-20px);
-  }
+/* ------------------------------------------------------------------ */
+/* Layout and components                                                */
+/* ------------------------------------------------------------------ */
+.shell {
+  width: 100%;
+  max-width: 1128px;
+  margin-inline: auto;
+  padding-inline: 24px;
 }
 
-@keyframes float-delayed {
-  0%,
-  100% {
-    transform: translateY(0px);
-  }
-  50% {
-    transform: translateY(-25px);
-  }
+.section {
+  padding-block: clamp(72px, 10vw, 128px);
 }
 
-.animate-float {
-  animation: float 6s ease-in-out infinite;
+main h2 {
+  margin-bottom: clamp(28px, 4vw, 44px);
+  color: #fff;
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.035em;
 }
 
-.animate-float-delayed {
-  animation: float-delayed 7s ease-in-out infinite 1s;
+.site-header {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 50;
+  border-bottom: 1px solid transparent;
+  transition:
+    background-color 0.3s,
+    border-color 0.3s;
 }
 
-@keyframes pulse-subtle {
-  0%,
-  100% {
+.site-header.is-solid {
+  border-color: rgba(255, 255, 255, 0.08);
+  background: rgba(8, 9, 11, 0.86);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+}
+
+/* One quiet surface for anything that needs reading: space stays visible, softly */
+.panel {
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 20px;
+  background: rgba(10, 12, 17, 0.66);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  text-shadow: none;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding-inline: 22px;
+  border-radius: 12px;
+  background: #fff;
+  color: #08090b;
+  font-weight: 500;
+  text-shadow: none;
+  transition: background-color 0.2s;
+}
+
+.button:hover {
+  background: #d5defa;
+}
+
+.button-quiet {
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(20, 23, 31, 0.8);
+  color: #fff;
+}
+
+.button-quiet:hover {
+  background: rgba(44, 50, 66, 0.9);
+}
+
+.link {
+  display: inline-block;
+  padding-block: 6px;
+  line-height: 1.5;
+  color: #fff;
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: rgba(143, 171, 255, 0.55);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 6px;
+  transition: text-decoration-color 0.2s;
+}
+
+.link:hover {
+  text-decoration-color: #fff;
+}
+
+.focus-ring:focus-visible,
+.project:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+/* Work rows */
+.plus {
+  position: relative;
+  width: 12px;
+  height: 12px;
+}
+
+.plus::before,
+.plus::after {
+  content: "";
+  position: absolute;
+  inset: 5.25px 0 auto;
+  height: 1.5px;
+  background: currentColor;
+  transition: transform 0.3s;
+}
+
+.plus::after {
+  transform: rotate(90deg);
+}
+
+.plus.is-open::after {
+  transform: rotate(0deg);
+}
+
+.fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.fold.is-open {
+  grid-template-rows: 1fr;
+}
+
+.dash {
+  position: relative;
+  padding-left: 22px;
+}
+
+.dash::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.8em;
+  width: 10px;
+  height: 1px;
+  background: var(--accent);
+}
+
+.project {
+  border-radius: 16px;
+}
+
+.project-shot {
+  background: #14171f;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+.project-arrow {
+  color: var(--accent);
+  opacity: 0;
+  transform: translate(-6px, 6px);
+  transition:
+    opacity 0.25s,
+    transform 0.25s;
+}
+
+.project:hover .project-arrow,
+.project:focus-visible .project-arrow {
+  opacity: 1;
+  transform: none;
+}
+
+@media (hover: none) {
+  .project-arrow {
     opacity: 1;
-    transform: scale(1);
-  }
-  50% {
-    opacity: 0.8;
-    transform: scale(1.05);
+    transform: none;
   }
 }
 
-.animate-pulse-subtle {
-  animation: pulse-subtle 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+.contact-email {
+  display: inline-block;
+  margin-top: 36px;
+  color: #fff;
+  font-size: clamp(1.6rem, 6.2vw, 4.25rem);
+  font-weight: 600;
+  letter-spacing: -0.045em;
+  line-height: 1.15;
+  border-radius: 8px;
+  transition: color 0.25s;
 }
 
-@keyframes fadeInUp {
-  0% {
-    opacity: 0;
-    transform: translateY(40px);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0);
-  }
+.contact-email:hover {
+  color: var(--accent);
 }
 
-/* Scrollbar Styling */
-::-webkit-scrollbar {
-  width: 6px;
+/* Hero copy sinks back as you leave (--progress set by useScrollProgress) */
+.hero-content {
+  transform: translate3d(0, calc(var(--progress, 0) * 24vh), 0);
+  opacity: calc(1 - var(--progress, 0) * 1.6);
+  will-change: transform, opacity;
 }
 
-::-webkit-scrollbar-track {
-  background: rgba(255, 255, 255, 0.05);
+/* ------------------------------------------------------------------ */
+/* Reveal on scroll (see components/Reveal.tsx)                        */
+/* ------------------------------------------------------------------ */
+.reveal {
+  transition:
+    opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.9s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-::-webkit-scrollbar-thumb {
-  background: rgba(65, 105, 225, 0.5);
-  border-radius: 5px;
+.reveal:not(.is-visible) {
+  opacity: 0;
 }
 
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(65, 105, 225, 0.7);
+.reveal-up:not(.is-visible) {
+  transform: translate3d(0, 40px, 0);
+}
+
+.reveal-blur:not(.is-visible) {
+  filter: blur(12px);
+  transform: translate3d(0, 12px, 0);
+}
+
+.reveal-scale:not(.is-visible) {
+  transform: scale(0.85);
+}
+
+.reveal-left:not(.is-visible) {
+  transform: translate3d(-48px, 0, 0);
+}
+
+.reveal-right:not(.is-visible) {
+  transform: translate3d(48px, 0, 0);
 }
 
 /* ------------------------------------------------------------------ */
@@ -190,130 +323,6 @@ h3 {
   transform: scale(calc(0.8 + var(--page-progress, 0) * 0.6));
 }
 
-/* ------------------------------------------------------------------ */
-/* Reveal on scroll (see components/Reveal.tsx)                        */
-/* ------------------------------------------------------------------ */
-.reveal {
-  transition:
-    opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.9s cubic-bezier(0.22, 1, 0.36, 1),
-    filter 0.9s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.reveal:not(.is-visible) {
-  opacity: 0;
-}
-
-.reveal-up:not(.is-visible) {
-  transform: translate3d(0, 40px, 0);
-}
-
-.reveal-blur:not(.is-visible) {
-  filter: blur(12px);
-  transform: translate3d(0, 12px, 0);
-}
-
-.reveal-scale:not(.is-visible) {
-  transform: scale(0.85);
-}
-
-.reveal-left:not(.is-visible) {
-  transform: translate3d(-48px, 0, 0);
-}
-
-.reveal-right:not(.is-visible) {
-  transform: translate3d(48px, 0, 0);
-}
-
-/* ------------------------------------------------------------------ */
-/* Hero: scroll-linked depth (--progress set by useScrollProgress)     */
-/* ------------------------------------------------------------------ */
-/* Only transform and opacity change here, so the browser can move these
-   layers on the GPU without repainting (no animated blur). */
-.hero-content {
-  will-change: transform, opacity;
-  backface-visibility: hidden;
-}
-
-.hero-content {
-  transform: translate3d(0, calc(var(--progress, 0) * 30vh), 0) scale(calc(1 - var(--progress, 0) * 0.1));
-  opacity: calc(1 - var(--progress, 0) * 1.6);
-}
-
-/* Orbit ring around the profile picture */
-@keyframes orbit-spin {
-  to {
-    transform: translate(-50%, -50%) rotate(360deg);
-  }
-}
-
-.orbit-ring {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  border-radius: 9999px;
-  border: 1px solid rgba(65, 105, 225, 0.12);
-  transform: translate(-50%, -50%);
-  animation: orbit-spin 60s linear infinite;
-}
-
-.orbit-ring::after {
-  content: "";
-  position: absolute;
-  top: -3px;
-  left: 50%;
-  width: 6px;
-  height: 6px;
-  border-radius: 9999px;
-  background: #5a7dee;
-  box-shadow: 0 0 12px 3px rgba(65, 105, 225, 0.8);
-}
-
-/* Footer: planet horizon rises into view (see .horizon below) */
-
-/* Experience timeline: track fills as the section passes mid-screen */
-.timeline-fill {
-  transform: scaleY(var(--progress, 0));
-  transform-origin: top;
-}
-
-/* ------------------------------------------------------------------ */
-/* Reduced motion: keep everything static and visible                 */
-/* ------------------------------------------------------------------ */
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-  }
-
-  .reveal,
-  .reveal:not(.is-visible) {
-    opacity: 1;
-    transform: none;
-    filter: none;
-    transition: none;
-  }
-
-  .hero-content,
-  .nebula-a,
-  .nebula-b {
-    transform: none;
-    filter: none;
-    opacity: 1;
-  }
-
-
-  .timeline-fill {
-    transform: none;
-  }
-}
-
 .horizon-frame {
   -webkit-mask-image: linear-gradient(to bottom, transparent 0, black 200px);
   mask-image: linear-gradient(to bottom, transparent 0, black 200px);
@@ -350,17 +359,6 @@ h3 {
   }
 }
 
-/* Navbar brand: moon orbiting the logo planet */
-@keyframes nav-orbit {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-.nav-orbit {
-  animation: nav-orbit 6s linear infinite;
-}
-
 /* ------------------------------------------------------------------ */
 /* Universe: 3D backdrop and content that floats in from depth          */
 /* ------------------------------------------------------------------ */
@@ -384,7 +382,7 @@ h3 {
   @supports (animation-timeline: view()) {
     @keyframes drift-in {
       from {
-        transform: perspective(1200px) translate3d(0, 90px, -320px) rotateX(9deg);
+        transform: perspective(1400px) translate3d(0, 70px, -180px);
       }
     }
 
@@ -396,37 +394,44 @@ h3 {
   }
 }
 
-/* Project shots: details cover the shot on hover, or sit below it on touch screens */
-.shot-details {
-  opacity: 0;
-  transition: opacity 0.3s ease-out;
-}
+/* ------------------------------------------------------------------ */
+/* Reduced motion: keep everything static and visible                   */
+/* ------------------------------------------------------------------ */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 
-@media (hover: hover) {
-  .shot:hover .shot-details,
-  .shot:focus-visible .shot-details {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .reveal,
+  .reveal:not(.is-visible) {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+
+  .hero-content,
+  .nebula-a,
+  .nebula-b {
+    transform: none;
     opacity: 1;
   }
+}
 
-  .shot-caption {
-    display: none;
+@media (prefers-reduced-transparency: reduce) {
+  .panel,
+  .site-header.is-solid {
+    background: #0e1015;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
-}
-
-/* Dark halo that keeps text legible when a star or planet drifts behind it.
-   Inherited by everything in the page; solid buttons and cards opt out. */
-main {
-  text-shadow:
-    0 0 2px rgba(0, 0, 0, 0.95),
-    0 0 6px rgba(0, 0, 0, 0.9),
-    0 0 14px rgba(0, 0, 0, 0.85),
-    0 0 28px rgba(0, 0, 0, 0.7);
-}
-
-main button,
-main a[class*="bg-"],
-main .no-halo {
-  text-shadow: none;
 }
 
 /* The 3D crystal planet replaces the flat one */

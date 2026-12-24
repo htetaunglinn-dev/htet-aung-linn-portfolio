@@ -21,33 +21,32 @@ No test framework is configured. Verify changes with `npm run build`.
 
 ### Key files
 
-- `app/page.tsx` — Main page: hero, projects, skills, contact sections. Manages scroll visibility via IntersectionObserver and star field generation client-side
-- `app/layout.tsx` — Root layout with SEO metadata, JSON-LD structured data, Google font optimization (Inter + Playfair Display)
-- `app/project-data.const.ts` — Project data extracted as a constant
-- `app/sitemap.ts` — Sitemap generation
-- `app/components/` — All UI components (Navigation, FloatingParticles, ParallaxCard, ParallaxSection, WorkExperience, WorkExperienceCard, TechStackCarousel, SecureExternalLink, WireframeGlobe)
-- `app/hooks/useParallax.ts` — Shared parallax scroll hook
-- `next.config.ts` — Allows remote images from `res.cloudinary.com/htetaunglinn-dev`
+- `app/page.tsx`: the whole page (hero, work, projects, about, tools, contact, footer)
+- `app/layout.tsx`: SEO metadata, JSON-LD, Geist and Geist Mono fonts
+- `app/work-data.const.ts`, `app/project-data.const.ts`: jobs and projects shown on the page
+- `app/globals.css`: design tokens and shared classes (`shell`, `section`, `panel`, `button`, `link`, `drift-in`)
+- `app/components/universe/`: the fixed three.js backdrop that flies forward with scroll, ending at the crystal planet in the footer
+- `app/components/`: `Navigation`, `WorkList`, `Reveal`, `SmoothScroll`, `SecureExternalLink`, `CosmosBackground` (fallback without WebGL)
+- `next.config.ts`: allows remote images from `res.cloudinary.com/htetaunglinn-dev`
 
 ### Component patterns
 
-- All components are Client Components with `'use client'`
-- Scroll animations use IntersectionObserver with `threshold: 0.1`, tracked via `isVisible` state map
-- External links must use `SecureExternalLink` component or `rel="noopener noreferrer"` manually
-- Images must use `next/image` with explicit width/height
+- External links must use `SecureExternalLink`
+- Images must use `next/image`
+- The universe holds still for reduced motion and falls back to CSS when WebGL is missing; keep both working
 
 ## Design System
 
-- **Primary color:** Royal Blue `#4169E1` (hover variants: `#5a7dee`, `#3454b4`)
-- **Background:** Black `#000000` / `#0a0a0a`
-- **Dark theme only** — all design assumes dark background with white/gray text
-- **Glassmorphism:** `backdrop-blur-sm` / `backdrop-blur-md` with opacity borders
-- **Section spacing:** `py-40 px-6` with `max-w-5xl` or `max-w-6xl` containers
-- **Mobile-first** responsive approach; hide complex visuals on small screens (`hidden lg:block`)
+Quiet type over a living universe. The backdrop carries the drama, so the content stays plain.
+
+- **Dark only:** background `#08090b`, headings and key words white, other text `--soft` `#b3b7c1`
+- **Accent:** `--accent` `#8fabff`, for small details only
+- **Type:** Geist for everything, Geist Mono for dates and tech lists
+- **Surface:** one `panel` style for text-heavy blocks; no glowing cards or extra 3D in the content
+- **Copy:** short, plain sentences
 
 ## Adding New Sections
 
-1. Add `<section id="section-name">` with `py-40 px-6` spacing
-2. Register the section ID in the IntersectionObserver in `app/page.tsx`
-3. Add navigation link in `Navigation.tsx`
-4. Use the `isVisible` pattern for scroll-triggered fade-in animations
+1. Add `<section id="section-name" className="section shell">` in `app/page.tsx`
+2. Put `drift-in` on its blocks so they arrive with the scroll
+3. Add a link in `Navigation.tsx` if it belongs in the menu, and an entry in `sitemap.ts`

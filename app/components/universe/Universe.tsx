@@ -37,7 +37,7 @@ function createLandmarks(small: boolean): SceneObject[] {
   const side = small ? 0.4 : 1;
   return [
     // Launch: behind the headline's right side
-    createBlackHole(new THREE.Vector3(small ? 8 : 27, small ? 43 : 3, small ? -118 : -92), small ? 2.7 : 3.5, small ? 72 : 110),
+    createBlackHole(new THREE.Vector3(small ? 8 : 27, small ? 33 : 3, small ? -118 : -92), small ? 2.7 : 3.5, small ? 72 : 110),
     // Origin
     createPlanet({
       center: new THREE.Vector3(-80 * side, small ? 74 : 40, -385),

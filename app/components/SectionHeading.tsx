@@ -9,9 +9,9 @@ interface SectionHeadingProps {
 
 export default function SectionHeading({ index, eyebrow, title, subtitle }: SectionHeadingProps) {
   return (
-    <div className="text-center mb-10 md:mb-20">
+    <div className="drift-in text-center mb-10 md:mb-20">
       <Reveal variant="blur">
-        <p className="inline-flex items-center gap-3 text-xs md:text-sm font-medium tracking-[0.35em] uppercase text-[#4169E1] mb-5">
+        <p className="inline-flex items-center gap-3 text-xs md:text-sm font-medium tracking-[0.35em] uppercase text-[#c3d0fb] mb-5">
           <span className="w-8 h-px bg-gradient-to-r from-transparent to-[#4169E1]" />
           {index} · {eyebrow}
           <span className="w-8 h-px bg-gradient-to-l from-transparent to-[#4169E1]" />
@@ -25,7 +25,7 @@ export default function SectionHeading({ index, eyebrow, title, subtitle }: Sect
       </Reveal>
       {subtitle && (
         <Reveal delay={300}>
-          <p className="text-gray-400 text-lg max-w-2xl mx-auto leading-relaxed mt-6">{subtitle}</p>
+          <p className="text-gray-200 text-lg max-w-2xl mx-auto leading-relaxed mt-6">{subtitle}</p>
         </Reveal>
       )}
     </div>

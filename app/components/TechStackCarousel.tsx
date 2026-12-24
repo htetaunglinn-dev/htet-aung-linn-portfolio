@@ -105,7 +105,7 @@ function LogoRow({ logos, reverse = false }: { logos: TechLogo[]; reverse?: bool
               title={tech.name}
               aria-hidden={index >= logos.length}
             >
-              <div className="w-24 h-24 bg-[#0a0a0a]/90 border border-[#4A6FFF]/20 rounded-2xl p-5 shadow-lg shadow-[#4A6FFF]/30 flex items-center justify-center">
+              <div className="w-24 h-24 bg-[#05070f]/85 border border-white/10 rounded-2xl p-5 flex items-center justify-center">
                 <Icon className="w-full h-full text-white opacity-80" aria-label={tech.name} />
               </div>
             </div>
@@ -156,12 +156,6 @@ export default function TechStackCarousel() {
           <LogoRow logos={languagesAndFrameworks} />
           <LogoRow logos={platformsAndTools} reverse />
         </div>
-      </div>
-
-      {/* Background Decoration */}
-      <div className="absolute inset-0 -z-10 overflow-hidden pointer-events-none">
-        <div className="absolute top-1/2 left-1/4 w-96 h-96 bg-[#4A6FFF]/5 rounded-full blur-3xl" />
-        <div className="absolute top-1/2 right-1/4 w-96 h-96 bg-[#4A6FFF]/5 rounded-full blur-3xl" />
       </div>
 
     </section>

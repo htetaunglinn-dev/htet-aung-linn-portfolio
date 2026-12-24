@@ -1,20 +1,22 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Image from "next/image";
 import { useState } from "react";
 import Navigation from "./components/Navigation";
-import CosmosBackground from "./components/CosmosBackground";
 import ScrollProgress from "./components/ScrollProgress";
 import SmoothScroll from "./components/SmoothScroll";
 import Reveal from "./components/Reveal";
 import SectionHeading from "./components/SectionHeading";
-import ParallaxCard from "./components/ParallaxCard";
+import ProjectGallery from "./components/ProjectGallery";
 import WorkExperience from "./components/WorkExperience";
 import TechStackCarousel from "./components/TechStackCarousel";
 import SecureExternalLink from "./components/SecureExternalLink";
-import { PROJECTS } from "./project-data.const";
 import { useCountUp } from "./hooks/useCountUp";
 import { useScrollProgress } from "./hooks/useScrollProgress";
+
+// Three.js is large and browser-only, so it loads after the page itself.
+const Universe = dynamic(() => import("./components/universe/Universe"), { ssr: false });
 
 const CAREER_START_YEAR = 2022;
 
@@ -42,7 +44,6 @@ export default function Home() {
   const yearsExperience = new Date().getFullYear() - CAREER_START_YEAR;
   const yearsCount = useCountUp(yearsExperience);
   const projectsCount = useCountUp(50);
-  const satisfactionCount = useCountUp(98);
   const heroRef = useScrollProgress<HTMLElement>("exit");
 
   const [revealedContacts, setRevealedContacts] = useState<
@@ -56,7 +57,7 @@ export default function Home() {
   return (
     <>
       <SmoothScroll />
-      <CosmosBackground />
+      <Universe />
       <Navigation />
       <ScrollProgress />
       <main className="min-h-screen overflow-x-hidden">
@@ -64,157 +65,61 @@ export default function Home() {
         <section
           id="home"
           ref={heroRef}
-          className="relative min-h-screen flex items-center justify-center overflow-hidden"
+          className="relative min-h-svh flex items-end lg:items-center overflow-hidden"
         >
-          {/* Black Hole: far layer, sinks and grows as you scroll */}
-          <div
-            aria-hidden="true"
-            className="hero-depth-far absolute top-[15%] right-[10%] w-96 h-96 hidden lg:block"
-          >
-            <div className="relative w-full h-full">
-              {/* Deep space void */}
-              <div className="absolute inset-[15%] rounded-full bg-black z-10" />
-
-              {/* Event Horizon glow */}
-              <div className="absolute inset-[12%] rounded-full border-2 border-[#4169E1]/40 z-10 shadow-[0_0_30px_rgba(65,105,225,0.3),inset_0_0_30px_rgba(65,105,225,0.2)]" />
-
-              {/* Accretion Disk - outer ring */}
-              <div className="absolute inset-0 rounded-full accretion-disk">
-                <div className="absolute inset-0 rounded-full bg-[conic-gradient(from_0deg,transparent,rgba(65,105,225,0.4),rgba(138,43,226,0.3),transparent,rgba(65,105,225,0.3),transparent)] blur-md" />
-              </div>
-
-              {/* Accretion Disk - inner glow ring */}
-              <div
-                className="absolute inset-[5%] rounded-full accretion-disk"
-                style={{
-                  animationDirection: "reverse",
-                  animationDuration: "15s",
-                }}
-              >
-                <div className="absolute inset-0 rounded-full bg-[conic-gradient(from_180deg,transparent,rgba(90,125,238,0.5),rgba(138,43,226,0.25),transparent)] blur-sm" />
-              </div>
-
-              {/* Gravitational Lensing - glowing rings */}
-              <div className="absolute -inset-6 rounded-full border border-[#4169E1]/20 shadow-[0_0_15px_rgba(65,105,225,0.1)]" />
-              <div className="absolute -inset-12 rounded-full border border-[#4169E1]/10 shadow-[0_0_10px_rgba(65,105,225,0.05)]" />
-              <div className="absolute -inset-20 rounded-full border border-[#4169E1]/5" />
-
-              {/* Light bending streaks near the horizon */}
-              <div className="absolute inset-[-2%] rounded-full accretion-glow">
-                <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[60%] h-[8px] bg-gradient-to-r from-transparent via-[#4169E1]/30 to-transparent blur-sm rounded-full" />
-                <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[60%] h-[8px] bg-gradient-to-r from-transparent via-[#5a7dee]/25 to-transparent blur-sm rounded-full" />
-              </div>
-            </div>
-          </div>
-
-          {/* Floating Stats Cards: near layer, drift up faster than the page */}
-          <div className="hero-depth-near absolute top-1/4 left-[8%] z-20 hidden lg:block">
-            <div className="animate-float">
-              <div className="bg-black/75 border border-[#4169E1]/20 rounded-xl p-5 shadow-2xl">
-                <p className="text-4xl font-bold text-[#4169E1] mb-1">{yearsCount}+</p>
-                <p className="text-xs text-gray-400 tracking-wide">
-                  Years Experience
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <div className="hero-depth-near absolute bottom-1/4 right-[8%] z-20 hidden lg:block">
-            <div className="animate-float-delayed">
-              <div className="bg-black/75 border border-[#4169E1]/20 rounded-xl p-5 shadow-2xl">
-                <p className="text-4xl font-bold text-[#4169E1] mb-1">{projectsCount}+</p>
-                <p className="text-xs text-gray-400 tracking-wide">
-                  Projects Delivered
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <div className="hero-depth-near absolute top-1/3 right-[12%] z-20 hidden lg:block">
-            <div className="animate-float" style={{ animationDelay: "0.5s" }}>
-              <div className="bg-black/75 border border-[#4169E1]/20 rounded-xl p-5 shadow-2xl">
-                <p className="text-4xl font-bold text-[#4169E1] mb-1">{satisfactionCount}%</p>
-                <p className="text-xs text-gray-400 tracking-wide">
-                  Client Satisfaction
-                </p>
-              </div>
-            </div>
-          </div>
-
           {/* Content */}
-          <div className="hero-content relative z-10 max-w-5xl mx-auto px-6 py-32 text-center">
-            {/* Orbit rings behind the headline */}
-            <div aria-hidden="true" className="pointer-events-none hidden sm:block">
-              <div className="orbit-ring w-[640px] h-[640px]" />
-              <div
-                className="orbit-ring w-[880px] h-[880px] opacity-60"
-                style={{ animationDuration: "90s", animationDirection: "reverse" }}
-              />
-            </div>
-
-            <Reveal variant="blur" className="mb-8">
-              <span className="inline-flex items-center gap-2 px-4 py-2 bg-[#4169E1]/10 border border-[#4169E1]/20 rounded-full text-[#4169E1] text-sm font-medium mb-8">
-                <span className="relative flex w-2 h-2">
-                  <span className="absolute inline-flex h-full w-full rounded-full bg-[#4169E1] opacity-75 animate-ping" />
-                  <span className="relative inline-flex w-2 h-2 rounded-full bg-[#4169E1]" />
-                </span>
-                Software Engineer
-              </span>
+          <div className="hero-content relative z-10 w-full max-w-7xl mx-auto px-6 pt-56 pb-14 lg:py-32">
+            <Reveal variant="blur">
+              <p className="text-lg md:text-xl text-white mb-5">
+                Htet Aung Linn, Software Engineer
+              </p>
             </Reveal>
-            <h1 className="text-5xl md:text-6xl lg:text-8xl font-bold mb-8 text-white leading-[1.15] tracking-tight">
-              <Reveal as="span" delay={150} className="inline-block">
+            <h1 className="text-[clamp(3rem,7.4vw,6.75rem)] font-bold mb-7 text-white leading-[1.02] tracking-[-0.02em]">
+              <Reveal as="span" delay={150} className="block">
                 Crafting Digital
               </Reveal>
-              <br />
-              <Reveal as="span" variant="blur" delay={350} className="inline-block">
-                <span className="bg-gradient-to-r from-[#4169E1] via-[#5a7dee] to-[#4169E1] bg-clip-text text-transparent">
-                  Excellence
-                </span>
+              <Reveal as="span" variant="blur" delay={350} className="block">
+                Excellence
               </Reveal>
             </h1>
             <Reveal delay={550}>
-              <p className="text-xl md:text-2xl text-gray-400 mb-10 md:mb-16 max-w-3xl mx-auto leading-relaxed font-light">
-                Building exceptional web experiences with modern technologies,{" "}
-                <br className="hidden md:block" />
+              <p className="text-lg md:text-xl text-gray-300 mb-10 max-w-xl leading-relaxed">
+                Building exceptional web experiences with modern technologies,
                 elegant architecture, and meticulous attention to detail
               </p>
             </Reveal>
-            <Reveal delay={750} className="flex flex-col items-center sm:flex-row gap-4 justify-center">
+            <Reveal delay={750} className="flex flex-wrap gap-4">
               <a
                 href="#projects"
-                className="group px-8 py-4 md:px-10 bg-[#4169E1] hover:bg-[#3454b4] text-white rounded-lg transition-all duration-300 hover:scale-105 font-semibold shadow-2xl shadow-[#4169E1]/20"
+                className="px-8 py-4 bg-[#4169E1] hover:bg-[#3454b4] text-white rounded-full transition-colors duration-200 font-semibold focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#9db2f7]"
               >
                 View My Work
-                <span className="inline-block ml-2 group-hover:translate-x-1 transition-transform">
-                  →
-                </span>
               </a>
               <a
                 href="#contact"
-                className="px-8 py-4 md:px-10 bg-transparent hover:bg-white/5 text-white border-2 border-[#4169E1]/30 hover:border-[#4169E1] rounded-lg transition-all duration-300 hover:scale-105 font-semibold"
+                className="px-8 py-4 bg-black/40 hover:bg-white/10 text-white border border-white/30 hover:border-white/60 rounded-full transition-colors duration-200 font-semibold focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#9db2f7]"
               >
                 Let&apos;s Connect
               </a>
             </Reveal>
+            <Reveal delay={900}>
+              <dl className="flex gap-10 mt-10 md:mt-16">
+                {[
+                  { value: yearsCount, label: "Years experience" },
+                  { value: projectsCount, label: "Projects delivered" },
+                ].map(({ value, label }) => (
+                  <div key={label} className="flex flex-col-reverse">
+                    <dt className="text-sm text-gray-300">{label}</dt>
+                    <dd className="text-3xl font-bold text-white tabular-nums">{value}+</dd>
+                  </div>
+                ))}
+              </dl>
+            </Reveal>
           </div>
-
-          {/* Scroll Indicator */}
-          <a
-            href="#about"
-            className="hero-content absolute bottom-10 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-3 text-[10px] uppercase tracking-[0.35em] text-gray-500 hover:text-[#4169E1] transition-colors"
-          >
-            Scroll to explore
-            <span className="w-6 h-10 border-2 border-[#4169E1]/30 rounded-full flex items-start justify-center p-2 animate-bounce">
-              <span className="w-1 h-2 bg-[#4169E1] rounded-full" />
-            </span>
-          </a>
         </section>
 
         {/* About Section */}
         <section id="about" className="py-10 md:py-16 px-6 relative">
-          {/* Subtle Lighting Effect */}
-          <div className="absolute top-20 left-1/2 -translate-x-1/2 w-[600px] h-[600px] bg-[radial-gradient(ellipse_at_center,rgba(65,105,225,0.08),transparent_70%)] blur-3xl pointer-events-none" />
-
           <div className="max-w-6xl mx-auto">
             <SectionHeading index="01" eyebrow="Origin" title="About Me" />
 
@@ -243,7 +148,7 @@ export default function Home() {
                   </>,
                 ].map((paragraph, index) => (
                   <Reveal key={index} variant="left" delay={index * 150}>
-                    <p className="text-gray-400 text-lg leading-relaxed">
+                    <p className="text-gray-200 text-lg leading-relaxed">
                       {paragraph}
                     </p>
                   </Reveal>
@@ -275,7 +180,7 @@ export default function Home() {
                 <div className="flex flex-wrap gap-3">
                   {CORE_EXPERTISE.map((skill, index) => (
                     <Reveal key={skill} as="span" variant="scale" delay={index * 40}>
-                      <span className="inline-block px-4 py-2 bg-[#4169E1]/10 border border-[#4169E1]/20 rounded-lg text-[#4169E1] text-sm font-medium hover:bg-[#4169E1]/20 transition-colors cursor-default">
+                      <span className="inline-block px-4 py-2 bg-[#0b1024]/85 border border-white/10 rounded-full text-[#b9c8fa] text-sm font-medium">
                         {skill}
                       </span>
                     </Reveal>
@@ -294,91 +199,19 @@ export default function Home() {
 
         {/* Projects Section */}
         <section id="projects" className="py-10 md:py-16 px-6 relative">
-          {/* Subtle Lighting Effects - Reduced from 3 to 1 for performance */}
-          <div className="absolute inset-0 overflow-hidden pointer-events-none">
-            <div className="absolute top-1/4 left-1/3 w-[600px] h-[600px] bg-[radial-gradient(ellipse_at_center,rgba(65,105,225,0.1),transparent_70%)] blur-3xl" />
-          </div>
-
-          <div className="max-w-6xl mx-auto">
+          <div className="max-w-7xl mx-auto">
             <SectionHeading
               index="04"
               eyebrow="Missions"
               title="Featured Projects"
             />
 
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-              {PROJECTS.map((project, index) => (
-                <Reveal key={project.title} delay={(index % 3) * 120} className="h-full">
-                  <a
-                    href={project.link}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="block h-full focus:outline-none focus:ring-2 focus:ring-[#4169E1] rounded-2xl"
-                  >
-                    <ParallaxCard
-                      intensity={10}
-                      className="group relative bg-black/40 backdrop-blur-sm border border-[#4169E1]/30 lg:border-[#4169E1]/10 rounded-2xl p-8 hover:border-[#4169E1]/30 transition-all duration-300 hover:shadow-2xl hover:shadow-[#4169E1]/10 h-full flex flex-col"
-                    >
-                      {/* Thumbnail Placeholder */}
-                      <div className="relative w-full h-48 bg-gradient-to-br from-[#4169E1]/10 to-[#4169E1]/5 rounded-xl mb-6 border border-[#4169E1]/30 lg:border-[#4169E1]/10 group-hover:border-[#4169E1]/30 transition-colors overflow-hidden shrink-0">
-                        <Image
-                          src={project.image}
-                          alt={`${project.title} project preview`}
-                          fill
-                          className="object-cover object-center transition-transform duration-700 group-hover:scale-105"
-                          sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
-                          priority={index < 2}
-                          loading={index < 2 ? "eager" : "lazy"}
-                          placeholder="blur"
-                          blurDataURL="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgZmlsbD0icmdiYSg2NSwxMDUsMjI1LDAuMSkiLz48L3N2Zz4="
-                        />
-                      </div>
-
-                      <h3 className="text-2xl font-bold text-white mb-3 group-hover:text-[#4169E1] transition-colors">
-                        {project.title}
-                      </h3>
-                      <p className="text-gray-400 mb-5 text-sm leading-relaxed flex-grow">
-                        {project.description}
-                      </p>
-
-                      <div className="flex items-center gap-2 mb-5">
-                        <span className="px-3 py-1.5 bg-[#4169E1]/10 border border-[#4169E1]/20 text-[#4169E1] text-xs rounded-lg font-semibold">
-                          {project.impact}
-                        </span>
-                      </div>
-
-                      <div className="flex flex-wrap gap-2 mb-6">
-                        {project.tags.map((tag) => (
-                          <span
-                            key={tag}
-                            className="px-3 py-1 bg-white/5 border border-white/10 text-gray-400 text-xs rounded-lg"
-                          >
-                            {tag}
-                          </span>
-                        ))}
-                      </div>
-
-                      <div className="inline-flex items-center gap-2 text-[#4169E1] font-medium text-sm group-hover:gap-3 transition-all mt-auto">
-                        View Project
-                        <span className="group-hover:translate-x-1 transition-transform">
-                          →
-                        </span>
-                      </div>
-                    </ParallaxCard>
-                  </a>
-                </Reveal>
-              ))}
-            </div>
+            <ProjectGallery />
           </div>
         </section>
 
         {/* Contact Section */}
         <section id="contact" className="py-10 md:py-16 px-6 relative">
-          {/* Subtle Lighting Effects - Reduced from 3 to 1 for performance */}
-          <div className="absolute inset-0 overflow-hidden pointer-events-none">
-            <div className="absolute top-1/3 left-1/3 w-[700px] h-[700px] bg-[radial-gradient(ellipse_at_center,rgba(65,105,225,0.12),transparent_70%)] blur-3xl" />
-          </div>
-
           <div className="max-w-6xl mx-auto">
             <SectionHeading
               index="05"
@@ -423,10 +256,10 @@ export default function Home() {
                 const card = needsReveal ? (
                     <button
                       onClick={() => handleRevealContact(contact.label)}
-                      className="group bg-black/40 backdrop-blur-sm border border-[#4169E1]/10 rounded-2xl p-5 md:p-8 hover:border-[#4169E1]/30 transition-all duration-300 hover:shadow-2xl hover:shadow-[#4169E1]/10 w-full h-full flex items-center justify-between text-left"
+                      className="group bg-[#05070f]/88 border border-white/10 rounded-2xl p-5 md:p-8 hover:border-white/30 transition-colors duration-200 w-full h-full flex items-center justify-between text-left"
                     >
                       <div>
-                        <div className="text-sm text-gray-400 mb-2 uppercase tracking-wider">
+                        <div className="text-sm text-gray-300 mb-2 uppercase tracking-wider">
                           {contact.label}
                         </div>
                         <div className="text-white text-base md:text-xl font-medium group-hover:text-[#4169E1] transition-colors">
@@ -450,10 +283,10 @@ export default function Home() {
                         ? "noopener noreferrer"
                         : undefined
                     }
-                    className="group bg-black/40 backdrop-blur-sm border border-[#4169E1]/10 rounded-2xl p-5 md:p-8 hover:border-[#4169E1]/30 transition-all duration-300 hover:shadow-2xl hover:shadow-[#4169E1]/10 w-full h-full flex items-center justify-between"
+                    className="group bg-[#05070f]/88 border border-white/10 rounded-2xl p-5 md:p-8 hover:border-white/30 transition-colors duration-200 w-full h-full flex items-center justify-between"
                   >
                     <div className="min-w-0 flex-1">
-                      <div className="text-sm text-gray-400 mb-2 uppercase tracking-wider">
+                      <div className="text-sm text-gray-300 mb-2 uppercase tracking-wider">
                         {contact.label}
                       </div>
                       <div className="text-white text-base md:text-xl font-medium group-hover:text-[#4169E1] transition-colors truncate">
@@ -480,13 +313,12 @@ export default function Home() {
             </div>
 
             <Reveal variant="scale">
-              <div className="relative bg-gradient-to-r from-[#4169E1]/10 to-[#4169E1]/5 backdrop-blur-sm border-2 border-[#4169E1]/20 rounded-3xl p-8 md:p-16 text-center overflow-hidden">
-                <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(65,105,225,0.1),transparent_70%)]" />
+              <div className="relative bg-[#070b1c]/85 border border-white/10 rounded-3xl p-8 md:p-16 text-center overflow-hidden">
                 <div className="relative z-10">
                   <h3 className="text-3xl md:text-5xl font-bold text-white mb-6">
                     Have a Project in Mind?
                   </h3>
-                  <p className="text-gray-400 mb-8 md:mb-10 max-w-2xl mx-auto text-base md:text-lg leading-relaxed">
+                  <p className="text-gray-300 mb-8 md:mb-10 max-w-2xl mx-auto text-base md:text-lg leading-relaxed">
                     Whether it&apos;s a complex web application or a simple
                     landing page, I&apos;m here to help bring your vision to life
                     with clean code and elegant solutions.
@@ -516,23 +348,25 @@ export default function Home() {
         </section>
 
         {/* Footer */}
-        <footer className="relative overflow-hidden pt-40 pb-16 px-6">
-          {/* Planet horizon: rises into view over the last stretch of the page.
-              The mask fades its glow out before the footer's top edge, so there is no hard line. */}
+        <footer className="relative overflow-hidden pt-[64svh] md:pt-[78svh] pb-12 px-6">
+          {/* Where the 3D crystal planet's horizon sits (see universe/crystal-planet.ts) */}
+          <div data-horizon aria-hidden="true" className="absolute top-[30svh] md:top-[24svh] left-0 w-px h-px" />
+          {/* Flat planet for browsers without WebGL */}
           <div aria-hidden="true" className="horizon-frame absolute inset-0 overflow-hidden pointer-events-none">
             <div data-page-progress className="horizon absolute left-1/2 top-40" />
           </div>
+          <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-80 bg-gradient-to-t from-black/85 via-black/60 to-transparent pointer-events-none" />
 
           <div className="relative max-w-6xl mx-auto">
             <div className="flex flex-col md:flex-row items-center justify-between gap-8 mb-12">
               <div className="text-center md:text-left">
-                <h3 className="text-2xl font-bold bg-gradient-to-r from-[#4169E1] to-[#5a7dee] bg-clip-text text-transparent mb-3">
+                <h3 className="text-2xl font-bold text-white mb-3">
                   Htet Aung Linn
                 </h3>
-                <p className="text-gray-400">
+                <p className="text-gray-300">
                   Software Engineer & Tech Enthusiast
                 </p>
-                <p className="text-gray-500 text-sm mt-2">
+                <p className="text-gray-300 text-sm mt-2">
                   Building the future, one line at a time
                 </p>
               </div>
@@ -541,10 +375,10 @@ export default function Home() {
                 <SecureExternalLink
                   href="https://www.linkedin.com/in/htet-aung-linn-51146923b/"
                   ariaLabel="LinkedIn"
-                  className="w-14 h-14 bg-[#4169E1]/10 hover:bg-[#4169E1]/20 border border-[#4169E1]/20 hover:border-[#4169E1] rounded-xl flex items-center justify-center transition-all duration-300 hover:scale-110"
+                  className="w-14 h-14 bg-[#070b1c]/85 hover:bg-[#14204d] border border-[#4169E1]/20 hover:border-[#4169E1] rounded-xl flex items-center justify-center transition-all duration-300 hover:scale-110"
                 >
                   <svg
-                    className="w-6 h-6 text-[#4169E1]"
+                    className="w-6 h-6 text-[#b9c8fa]"
                     fill="currentColor"
                     viewBox="0 0 24 24"
                   >
@@ -554,10 +388,10 @@ export default function Home() {
                 <SecureExternalLink
                   href="https://github.com/htetaunglinn-dev"
                   ariaLabel="GitHub"
-                  className="w-14 h-14 bg-[#4169E1]/10 hover:bg-[#4169E1]/20 border border-[#4169E1]/20 hover:border-[#4169E1] rounded-xl flex items-center justify-center transition-all duration-300 hover:scale-110"
+                  className="w-14 h-14 bg-[#070b1c]/85 hover:bg-[#14204d] border border-[#4169E1]/20 hover:border-[#4169E1] rounded-xl flex items-center justify-center transition-all duration-300 hover:scale-110"
                 >
                   <svg
-                    className="w-6 h-6 text-[#4169E1]"
+                    className="w-6 h-6 text-[#b9c8fa]"
                     fill="currentColor"
                     viewBox="0 0 24 24"
                   >
@@ -571,10 +405,10 @@ export default function Home() {
                 <SecureExternalLink
                   href="https://www.facebook.com/profile.php?id=100064075331112"
                   ariaLabel="Facebook"
-                  className="w-14 h-14 bg-[#4169E1]/10 hover:bg-[#4169E1]/20 border border-[#4169E1]/20 hover:border-[#4169E1] rounded-xl flex items-center justify-center transition-all duration-300 hover:scale-110"
+                  className="w-14 h-14 bg-[#070b1c]/85 hover:bg-[#14204d] border border-[#4169E1]/20 hover:border-[#4169E1] rounded-xl flex items-center justify-center transition-all duration-300 hover:scale-110"
                 >
                   <svg
-                    className="w-6 h-6 text-[#4169E1]"
+                    className="w-6 h-6 text-[#b9c8fa]"
                     fill="currentColor"
                     viewBox="0 0 24 24"
                   >
@@ -585,11 +419,11 @@ export default function Home() {
             </div>
 
             <div className="pt-8 border-t border-[#4169E1]/10 flex flex-col md:flex-row items-center justify-between gap-4">
-              <p className="text-gray-400 text-sm">
+              <p className="text-gray-300 text-sm">
                 &copy; {new Date().getFullYear()} Htet Aung Linn. All rights
                 reserved.
               </p>
-              <p className="text-gray-500 text-sm">
+              <p className="text-gray-300 text-sm">
                 Built with Next.js, TypeScript & Tailwind CSS
               </p>
             </div>

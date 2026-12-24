@@ -83,7 +83,7 @@ export default function ScrollProgress() {
             <a key={id} href={`#${id}`} className="group relative flex items-center gap-3" aria-label={label}>
               <span
                 className={`text-[11px] uppercase tracking-[0.25em] transition-all duration-300 ${
-                  isActive ? 'text-[#4169E1] opacity-100' : 'text-gray-500 opacity-0 group-hover:opacity-100'
+                  isActive ? 'text-[#9db2f7] opacity-0 group-hover:opacity-100 2xl:opacity-100' : 'text-gray-500 opacity-0 group-hover:opacity-100'
                 }`}
               >
                 {label}

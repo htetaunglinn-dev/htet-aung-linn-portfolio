@@ -247,13 +247,13 @@ export default function WorkExperience() {
           ].map((stat, index) => (
             <div
               key={index}
-              className="bg-[#0a0a0a]/80 border border-[#4A6FFF]/10 rounded-2xl p-6 text-center hover:border-[#4A6FFF]/30 transition-colors duration-300"
+              className="bg-[#05070f]/88 border border-white/10 rounded-2xl p-6 text-center hover:border-[#4A6FFF]/30 transition-colors duration-300"
             >
-              <div className="text-3xl md:text-4xl font-bold text-[#4A6FFF] mb-2">
+              <div className="text-3xl md:text-4xl font-bold text-white mb-2">
                 {stat.value}
                 {stat.suffix}
               </div>
-              <div className="text-sm text-gray-400 font-medium">
+              <div className="text-sm text-gray-300 font-medium">
                 {stat.label}
               </div>
             </div>
@@ -261,15 +261,6 @@ export default function WorkExperience() {
         </div>
       </div>
 
-      {/* Background Decoration */}
-      <div className="absolute inset-0 -z-10 overflow-hidden pointer-events-none">
-        <div className="absolute top-1/4 right-1/4 w-96 h-96 bg-[#4A6FFF]/5 rounded-full blur-3xl" />
-        <div className="absolute bottom-1/4 left-1/4 w-96 h-96 bg-[#4A6FFF]/5 rounded-full blur-3xl" />
-        {/* Enhanced Lighting Effects */}
-        <div className="absolute top-1/3 left-0 w-[500px] h-[500px] bg-[radial-gradient(ellipse_at_center,rgba(65,105,225,0.12),transparent_70%)] blur-3xl" />
-        <div className="absolute top-2/3 right-0 w-[600px] h-[600px] bg-[radial-gradient(ellipse_at_center,rgba(74,111,255,0.1),transparent_70%)] blur-3xl" />
-        <div className="absolute bottom-1/3 left-1/3 w-[400px] h-[400px] bg-[radial-gradient(ellipse_at_center,rgba(65,105,225,0.08),transparent_70%)] blur-3xl" />
-      </div>
     </section>
   );
 }

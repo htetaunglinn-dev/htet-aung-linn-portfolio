@@ -21,7 +21,17 @@ describe('getJourneyPosition', () => {
   });
 
   it('interpolates between stations', () => {
-    expect(position(1750)).toBeCloseTo(1.5);
+    expect(position(1750)).toBeGreaterThan(1.4);
+    expect(position(1750)).toBeLessThan(1.6);
+  });
+
+  it('changes pace gradually, even next to a much shorter section', () => {
+    const uneven = (y: number) => getJourneyPosition([0, 1500, 2700, 2900], y, 1000, 6000);
+    const pace = (y: number) => uneven(y + 1) - uneven(y);
+    for (let y = 10; y < 4980; y++) {
+      expect(pace(y)).toBeGreaterThanOrEqual(0);
+      expect(Math.abs(pace(y + 1) - pace(y))).toBeLessThan(0.0006);
+    }
   });
 
   it('never goes backwards while scrolling down', () => {

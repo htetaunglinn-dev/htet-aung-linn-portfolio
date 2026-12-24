@@ -28,7 +28,7 @@ export const PROJECTS = [
     description:
       "Healthcare scheduling and care coordination, updated in real time.",
     tags: ["React", "Socket.io", "Redis"],
-    image: "/project-4.webp",
+    image: "/project-healthpass.webp",
     link: "https://healthpass-bkk.vercel.app/",
   },
   {

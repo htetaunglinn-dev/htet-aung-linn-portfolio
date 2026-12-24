@@ -63,7 +63,7 @@ export default function Home() {
           </div>
         </section>
 
-        <section id="work" className="section shell">
+        <section id="work" className="section vista shell">
           <h2 className="drift-in">Work</h2>
           <WorkList />
         </section>
@@ -98,7 +98,7 @@ export default function Home() {
           </ul>
         </section>
 
-        <section id="about" className="section shell">
+        <section id="about" className="section vista shell">
           <h2 className="drift-in">About</h2>
           <div className="drift-in panel grid gap-8 p-5 md:grid-cols-[minmax(0,320px)_1fr] md:gap-12 md:p-8">
             <Image
@@ -128,16 +128,18 @@ export default function Home() {
           </div>
         </section>
 
-        <section id="tools" className="shell pb-10">
+        <section id="tools" className="pb-10">
           <h2 className="sr-only">Tools</h2>
-          <dl className="drift-in panel divide-y divide-white/8 px-5 md:px-8">
-            {TOOLS.map(({ group, items }) => (
-              <div key={group} className="grid gap-1 py-5 md:grid-cols-[220px_1fr]">
-                <dt className="font-medium text-white">{group}</dt>
-                <dd className="leading-relaxed text-soft">{items}</dd>
-              </div>
-            ))}
-          </dl>
+          <div className="shell">
+            <dl className="drift-in panel divide-y divide-white/8 px-5 md:px-8">
+              {TOOLS.map(({ group, items }) => (
+                <div key={group} className="grid gap-1 py-5 md:grid-cols-[220px_1fr]">
+                  <dt className="font-medium text-white">{group}</dt>
+                  <dd className="leading-relaxed text-soft">{items}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
         </section>
 
         <section id="contact" className="section shell">

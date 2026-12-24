@@ -21,6 +21,8 @@ const STATION_LENGTH = 160;
 const FOV = 50;
 /** How much the scene darkens behind text sections (0 to 1). */
 const READING_DIM = 0.55;
+/** Portrait screens keep text on panels, so the space between them can stay brighter. */
+const READING_DIM_TALL = 0.34;
 
 /** Gentle curve so the flight drifts instead of running on a rail. */
 const FLIGHT_PATH = new THREE.CatmullRomCurve3([
@@ -33,32 +35,59 @@ const FLIGHT_PATH = new THREE.CatmullRomCurve3([
   new THREE.Vector3(0, 0, -6),
 ]);
 
-function createLandmarks(small: boolean): SceneObject[] {
-  const side = small ? 0.4 : 1;
+/** Half the view's height, one unit in front of the camera. */
+const TAN_HALF_FOV = Math.tan(THREE.MathUtils.degToRad(FOV / 2));
+
+interface Landmark {
+  item: SceneObject;
+  center: THREE.Vector3;
+  /** Position on landscape screens, beside the content. */
+  wide: THREE.Vector3;
+  /**
+   * Position on portrait screens: ahead of its section, and high enough for the camera to
+   * pass underneath. `halfWidth` is half the view's width at distance 1.
+   */
+  tall: (halfWidth: number) => [number, number, number];
+}
+
+function createLandmarks(small: boolean): Landmark[] {
+  const landmark = (
+    wide: [number, number, number],
+    tall: Landmark['tall'],
+    create: (center: THREE.Vector3) => SceneObject
+  ): Landmark => {
+    const center = new THREE.Vector3(...wide);
+    return { item: create(center), center, wide: new THREE.Vector3(...wide), tall };
+  };
+
   return [
-    // Launch: behind the headline's right side
-    createBlackHole(new THREE.Vector3(small ? 8 : 27, small ? 33 : 3, small ? -118 : -92), small ? 2.7 : 3.5, small ? 72 : 110),
-    // Origin
-    createPlanet({
-      center: new THREE.Vector3(-80 * side, small ? 74 : 40, -385),
-      radius: 20,
-      colors: ['#131c44', '#4a68c4', '#d5def8'],
-      bands: 1,
-      tilt: [0.34, 0, -0.38],
-      rings: { inner: 27, outer: 47 },
-    }),
-    // Toolkit: straight through the belt
-    createAsteroids(new THREE.Vector3(0, 0, -470), small ? 170 : 380),
-    // Trajectory
-    createPlanet({
-      center: new THREE.Vector3(82 * side, -30, -735),
-      radius: 27,
-      colors: ['#1b1220', '#6d4c5c', '#d9b096'],
-      bands: 0,
-      tilt: [0.1, 0, 0.3],
-    }),
-    // Missions and Transmission: the destination, growing for the rest of the page
-    createGalaxy(new THREE.Vector3(150 * side, 66, -1200), 112, small ? 9000 : 24000),
+    // Hero: beside the headline, or above it
+    landmark([27, 3, -92], (w) => [w * 40, 33, -122], (center) => createBlackHole(center, 3.5, small ? 72 : 110)),
+    // Work
+    landmark([-80, 40, -385], (w) => [-7 + w * 34, 46, -345], (center) =>
+      createPlanet({
+        center,
+        radius: 20,
+        colors: ['#131c44', '#4a68c4', '#d5def8'],
+        bands: 1,
+        tilt: [0.34, 0, -0.38],
+        rings: { inner: 27, outer: 47 },
+      })
+    ),
+    // Projects: straight through the belt
+    landmark([0, 0, -470], () => [0, 0, -470], (center) => createAsteroids(center, small ? 170 : 380)),
+    // About
+    landmark([82, -30, -735], (w) => [w * 50, 44, -665], (center) =>
+      createPlanet({
+        center,
+        radius: 27,
+        colors: ['#1b1220', '#6d4c5c', '#d9b096'],
+        bands: 0,
+        tilt: [0.1, 0, 0.3],
+      })
+    ),
+    // Contact: the destination, growing for the rest of the page
+    landmark([150, 66, -1040], (w) => [w * 150, -24, -1040], (center) => createGalaxy(center, 112, small ? 9000 : 24000)),
   ];
 }
 
@@ -102,12 +131,13 @@ export default function Universe() {
     scene.add(sun, new THREE.AmbientLight('#4a5fae', 0.9));
 
     const crystalPlanet = createCrystalPlanet(small);
+    const landmarks = createLandmarks(small);
     const objects = [
       crystalPlanet,
       createSky(renderer, small ? 1024 : 2048),
       createStars(small ? 2600 : 6500),
       createDust(small ? 140 : 320),
-      ...createLandmarks(small),
+      ...landmarks.map(({ item }) => item),
     ];
     objects.forEach(({ object }) => scene.add(object));
 
@@ -117,11 +147,13 @@ export default function Universe() {
     let sectionTops: number[] = [];
     let pageHeight = 0;
     let horizonTop = Infinity;
+    let tallness = 0;
     let progressTargets: HTMLElement[] = [];
 
     const measure = () => {
       sectionTops = Array.from(
-        document.querySelectorAll<HTMLElement>('main section[id]'),
+        // Tools is short and belongs to About, so it isn't a station of its own.
+        document.querySelectorAll<HTMLElement>('main section[id]:not(#tools)'),
         (section) => section.getBoundingClientRect().top + window.scrollY
       );
       progressTargets = Array.from(document.querySelectorAll<HTMLElement>('[data-page-progress]'));
@@ -138,6 +170,13 @@ export default function Universe() {
       renderer.setSize(width, height);
       camera.aspect = width / height;
       camera.updateProjectionMatrix();
+
+      // Follow the shape of the screen, so nothing is left outside it after a resize or rotation.
+      tallness = 1 - THREE.MathUtils.smoothstep(camera.aspect, 0.8, 1.2);
+      for (const { item, center, wide, tall } of landmarks) {
+        center.set(...tall(TAN_HALF_FOV * camera.aspect)).lerp(wide, 1 - tallness);
+        item.object.position.copy(center);
+      }
     };
 
     const readJourney = () => {
@@ -185,25 +224,20 @@ export default function Universe() {
         -journey * STATION_LENGTH
       );
       camera.rotation.set(
-        -pointer.easedY * 0.035 + drift * Math.sin(time * 0.13) * 0.008 - speed * 0.02,
+        -pointer.easedY * 0.035 + drift * Math.sin(time * 0.13) * 0.008 ,
         -pointer.easedX * 0.05 + drift * Math.sin(time * 0.11 + 0.7) * 0.01,
         drift * Math.sin(time * 0.09) * 0.018 + Math.sin(journey * 1.9) * 0.05 * drift
       );
-      const fov = FOV + Math.abs(speed) * 9;
-      if (Math.abs(camera.fov - fov) > 0.01) {
-        camera.fov = fov;
-        camera.updateProjectionMatrix();
-      }
 
       base.z = camera.position.z;
       const horizonY = 1 - (2 * (horizonTop - window.scrollY)) / height;
-      crystalPlanet.place(horizonY, base, Math.tan(THREE.MathUtils.degToRad(FOV / 2)));
+      crystalPlanet.place(horizonY, base, TAN_HALF_FOV);
 
       const state = {
         time,
         travel: journey * STATION_LENGTH + creep,
         speed,
-        pointScale: (height * pixelRatio) / (2 * Math.tan(THREE.MathUtils.degToRad(FOV / 2))),
+        pointScale: (height * pixelRatio) / (2 * TAN_HALF_FOV),
         camera,
       };
       for (const { update } of objects) update?.(state);
@@ -213,7 +247,9 @@ export default function Universe() {
         // The finale gets its light back as the crystal planet rises.
         const finale = THREE.MathUtils.smoothstep(horizonY, -0.7, 0.3);
         veilRef.current.style.opacity = (
-          THREE.MathUtils.smoothstep(journey, 0.35, 1) * READING_DIM * (1 - finale * 0.8)
+          THREE.MathUtils.smoothstep(journey, 0.35, 1) *
+          THREE.MathUtils.lerp(READING_DIM, READING_DIM_TALL, tallness) *
+          (1 - finale * 0.8)
         ).toFixed(3);
       }
       publishPageProgress();

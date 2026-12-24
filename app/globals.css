@@ -60,6 +60,15 @@ main b {
   padding-block: clamp(72px, 10vw, 128px);
 }
 
+/* On portrait screens the panels fill the width, so leave open sky before some sections
+   for a planet to pass through. Menu links skip it and land on the heading. */
+@media (max-width: 1023px) and (orientation: portrait) {
+  .vista {
+    padding-top: 58svh;
+    scroll-margin-top: calc(72px - 58svh);
+  }
+}
+
 main h2 {
   margin-bottom: clamp(28px, 4vw, 44px);
   color: #fff;
@@ -243,8 +252,19 @@ main h2 {
   color: var(--accent);
 }
 
+/* Portrait: the copy sits below the black hole, so soften the stars behind it */
+@media (max-width: 1023px) {
+  #home::before {
+    content: "";
+    position: absolute;
+    inset: 35% 0 0;
+    background: linear-gradient(transparent, rgba(8, 9, 11, 0.62) 28% 82%, transparent);
+  }
+}
+
 /* Hero copy sinks back as you leave (--progress set by useScrollProgress) */
 .hero-content {
+  position: relative;
   transform: translate3d(0, calc(var(--progress, 0) * 24vh), 0);
   opacity: calc(1 - var(--progress, 0) * 1.6);
   will-change: transform, opacity;

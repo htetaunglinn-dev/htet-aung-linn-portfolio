@@ -84,7 +84,7 @@ export default function WorkExperienceCard({
         <div className="hidden md:flex flex-col items-end pr-12">
           <div className="sticky top-24 w-full max-w-[240px] flex flex-col items-start gap-4">
             {/* Company Logo */}
-            <div className="w-20 h-20 bg-white/10 backdrop-blur-sm rounded-2xl p-3 border border-[#4A6FFF]/20 hover:border-[#4A6FFF]/50 transition-all duration-300 hover:scale-105 shadow-lg group">
+            <div className="w-20 h-20 bg-white/10 rounded-2xl p-3 border border-[#4A6FFF]/20 hover:border-[#4A6FFF]/50 transition-all duration-300 hover:scale-105 shadow-lg group">
               <div className="relative w-full h-full">
                 <Image
                   src={logo}
@@ -97,7 +97,7 @@ export default function WorkExperienceCard({
             </div>
 
             {/* Date Badge */}
-            <div className="px-4 py-2 bg-[#4A6FFF]/10 border border-[#4A6FFF]/30 rounded-lg text-[#4A6FFF] text-sm font-semibold backdrop-blur-sm">
+            <div className="px-4 py-2 bg-[#0b1024]/90 border border-[#4A6FFF]/40 rounded-lg text-[#c3d0fb] text-sm font-semibold">
               {period}
             </div>
           </div>
@@ -105,11 +105,11 @@ export default function WorkExperienceCard({
 
         {/* Right Column - Main Content */}
         <div className="md:col-span-2">
-          <div className="group bg-black/40 backdrop-blur-md border border-[#4A6FFF]/10 rounded-2xl p-5 md:p-8 hover:border-[#4A6FFF]/30 transition-all duration-500 hover:shadow-2xl hover:shadow-[#4A6FFF]/10 hover:-translate-y-1">
+          <div className="group bg-[#05070f]/90 border border-white/10 rounded-2xl p-5 md:p-8 hover:border-[#4A6FFF]/30 transition-all duration-500 ">
             {/* Mobile - Logo and Date */}
             <div className="md:hidden mb-6 flex items-start justify-between">
               <div className="flex items-center gap-4">
-                <div className="w-16 h-16 bg-white/10 backdrop-blur-sm rounded-xl p-2.5 border border-[#4A6FFF]/20">
+                <div className="w-16 h-16 bg-white/10 rounded-xl p-2.5 border border-[#4A6FFF]/20">
                   <div className="relative w-full h-full">
                     <Image
                       src={logo}
@@ -121,7 +121,7 @@ export default function WorkExperienceCard({
                   </div>
                 </div>
                 <div>
-                  <div className="px-3 py-1.5 bg-[#4A6FFF]/10 border border-[#4A6FFF]/30 rounded-lg text-[#4A6FFF] text-xs font-semibold mb-1">
+                  <div className="px-3 py-1.5 bg-[#0b1024]/90 border border-[#4A6FFF]/40 rounded-lg text-[#c3d0fb] text-xs font-semibold mb-1">
                     {period}
                   </div>
                 </div>
@@ -154,7 +154,7 @@ export default function WorkExperienceCard({
             <h3 className="text-xl font-semibold text-gray-300 mb-1">
               {position}
             </h3>
-            <p className="text-sm text-gray-500 mb-4 flex items-center gap-2">
+            <p className="text-sm text-gray-300 mb-4 flex items-center gap-2">
               <svg
                 className="w-4 h-4"
                 fill="none"
@@ -178,7 +178,7 @@ export default function WorkExperienceCard({
             </p>
 
             {/* Description */}
-            <p className="text-gray-400 leading-relaxed mb-6 text-[15px]">
+            <p className="text-gray-200 leading-relaxed mb-6 text-[15px]">
               {description}
             </p>
 
@@ -187,7 +187,7 @@ export default function WorkExperienceCard({
               {achievements.map((achievement, idx) => (
                 <div
                   key={idx}
-                  className="flex items-start gap-3 text-gray-400 text-[15px] leading-relaxed group/item"
+                  className="flex items-start gap-3 text-gray-200 text-[15px] leading-relaxed group/item"
                 >
                   <div className="mt-1.5 flex-shrink-0">
                     <svg
@@ -213,14 +213,14 @@ export default function WorkExperienceCard({
 
             {/* Tech Stack */}
             <div className="border-t border-[#4A6FFF]/10 pt-6">
-              <h4 className="text-sm font-semibold text-gray-400 mb-3 uppercase tracking-wider">
+              <h4 className="text-sm font-semibold text-gray-300 mb-3 uppercase tracking-wider">
                 Tech Stack
               </h4>
               <div className="flex flex-wrap gap-2">
                 {techStack.map((tech, idx) => (
                   <span
                     key={idx}
-                    className="px-3 py-1.5 bg-[#4A6FFF]/10 border border-[#4A6FFF]/20 text-[#4A6FFF] text-sm rounded-lg hover:bg-[#4A6FFF]/20 hover:border-[#4A6FFF]/40 hover:scale-105 transition-all duration-200 cursor-default font-medium"
+                    className="px-3 py-1.5 bg-[#4A6FFF]/10 border border-[#4A6FFF]/20 text-[#a9bcff] text-sm rounded-lg hover:bg-[#4A6FFF]/20 hover:border-[#4A6FFF]/40 hover:scale-105 transition-all duration-200 cursor-default font-medium"
                   >
                     {tech}
                   </span>

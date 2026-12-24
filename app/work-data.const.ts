@@ -1,23 +1,18 @@
-"use client";
-
-import { useEffect, useState } from "react";
-import WorkExperienceCard from "./WorkExperienceCard";
-import SectionHeading from "./SectionHeading";
-import { useScrollProgress } from "../hooks/useScrollProgress";
-
-interface WorkExperienceItem {
+export interface Job {
   company: string;
   companyUrl: string;
   logo: string;
   position: string;
   period: string;
   location: string;
+  /** One line for the collapsed row. */
+  summary: string;
   description: string;
   achievements: string[];
   techStack: string[];
 }
 
-const workExperience: WorkExperienceItem[] = [
+export const WORK: Job[] = [
   {
     company: "Famoulee",
     companyUrl: "https://famoulee.com/en",
@@ -25,6 +20,7 @@ const workExperience: WorkExperienceItem[] = [
     position: "Software Engineer",
     period: "March 2026 - Present",
     location: "Remote, Germany",
+    summary: "Encrypted chat, video streaming and calls for a private family platform",
     description:
       "Building Famoulee, a multilingual family-relationship platform for preserving memories and connecting loved ones, shipping production features across the Next.js web app, Node.js API, and Flutter mobile app.",
     achievements: [
@@ -58,6 +54,7 @@ const workExperience: WorkExperienceItem[] = [
     position: "Software Engineer",
     period: "January 2024 - February 2026",
     location: "Bangkok, Thailand",
+    summary: "Led an enterprise CRM from concept to production",
     description:
       "Led end-to-end development of an enterprise CRM platform on a microservices architecture, from concept to production deployment, alongside the company's custom component library, design system, and CRM tools such as an email template builder and web page creator.",
     achievements: [
@@ -85,6 +82,7 @@ const workExperience: WorkExperienceItem[] = [
     position: "Software Engineer",
     period: "June 2023 - January 2024",
     location: "Remote, Singapore",
+    summary: "Digital wallet and financial portals",
     description:
       "Delivered high-impact fintech solutions including digital wallet and financial portals. Led cross-functional teams to build secure, scalable applications while optimizing APIs and establishing development best practices across the organization.",
     achievements: [
@@ -110,6 +108,7 @@ const workExperience: WorkExperienceItem[] = [
     position: "Mid Frontend Developer",
     period: "June 2022 - January 2023",
     location: "Yangon, Myanmar",
+    summary: "Access management and tracking software",
     description:
       "Built enterprise-grade access management software and tracking solutions for multiple clients. Focused on pixel-perfect UI implementation, performance optimization, and security-first architecture while delivering comprehensive documentation and SOC 2 compliance.",
     achievements: [
@@ -128,139 +127,3 @@ const workExperience: WorkExperienceItem[] = [
     ],
   },
 ];
-
-export default function WorkExperience() {
-  const [statsVisible, setStatsVisible] = useState(false);
-  const timelineRef = useScrollProgress<HTMLDivElement>("center");
-  const [counts, setCounts] = useState({
-    years: 0,
-    projects: 0,
-    satisfaction: 0,
-    users: 0,
-  });
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            setStatsVisible(true);
-          }
-        });
-      },
-      { threshold: 0.2, rootMargin: "0px 0px -100px 0px" }
-    );
-
-    const stats = document.getElementById("experience-stats");
-    if (stats) {
-      observer.observe(stats);
-    }
-
-    return () => observer.disconnect();
-  }, []);
-
-  useEffect(() => {
-    if (!statsVisible) return;
-
-    const duration = 2000; // 2 seconds
-    const steps = 60;
-    const stepDuration = duration / steps;
-
-    const targets = {
-      years: 4,
-      projects: 50,
-      satisfaction: 98,
-      users: 100,
-    };
-
-    let currentStep = 0;
-
-    const timer = setInterval(() => {
-      currentStep++;
-      const progress = currentStep / steps;
-
-      setCounts({
-        years: Math.floor(targets.years * progress),
-        projects: Math.floor(targets.projects * progress),
-        satisfaction: Math.floor(targets.satisfaction * progress),
-        users: Math.floor(targets.users * progress),
-      });
-
-      if (currentStep >= steps) {
-        clearInterval(timer);
-        setCounts(targets);
-      }
-    }, stepDuration);
-
-    return () => clearInterval(timer);
-  }, [statsVisible]);
-
-  return (
-    <section id="experience" className="py-10 md:py-16 px-6 relative">
-      <div className="max-w-7xl mx-auto">
-        {/* Section Header */}
-        <SectionHeading
-          index="03"
-          eyebrow="Trajectory"
-          title="Work Experience"
-          subtitle="Building impactful solutions and leading teams across diverse industries"
-        />
-
-        {/* Timeline: an orbit track that fills as you scroll through it */}
-        <div ref={timelineRef} className="relative space-y-10 md:space-y-20">
-          <div
-            aria-hidden="true"
-            className="hidden md:block absolute top-0 bottom-0 w-px -translate-x-1/2 bg-white/10"
-            style={{ left: "calc((100% - 4rem) / 3 + 1rem)" }}
-          >
-            <div className="timeline-fill absolute inset-0 bg-gradient-to-b from-[#5a7dee] via-[#4169E1] to-[#4169E1]/0 shadow-[0_0_12px_rgba(65,105,225,0.8)]" />
-          </div>
-
-          {workExperience.map((job, index) => (
-            <WorkExperienceCard
-              key={index}
-              {...job}
-              index={index}
-              isLast={index === workExperience.length - 1}
-            />
-          ))}
-        </div>
-
-        {/* Stats Section */}
-        <div
-          id="experience-stats"
-          className="mt-12 md:mt-24 grid grid-cols-2 md:grid-cols-4 gap-6"
-        >
-          {[
-            { value: counts.years, suffix: "+", label: "Years Experience" },
-            {
-              value: counts.projects,
-              suffix: "+",
-              label: "Projects Completed",
-            },
-            {
-              value: counts.satisfaction,
-              suffix: "%",
-              label: "Client Satisfaction",
-            },
-            { value: counts.users, suffix: "K+", label: "Users Served" },
-          ].map((stat, index) => (
-            <div
-              key={index}
-              className="bg-[#05070f]/88 border border-white/10 rounded-2xl p-6 text-center hover:border-[#4A6FFF]/30 transition-colors duration-300"
-            >
-              <div className="text-3xl md:text-4xl font-bold text-white mb-2">
-                {stat.value}
-                {stat.suffix}
-              </div>
-              <div className="text-sm text-gray-300 font-medium">
-                {stat.label}
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-
-    </section>
-  );
-}

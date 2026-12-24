@@ -1,22 +1,15 @@
 import type { Metadata } from "next";
-import { Inter, Orbitron, Playfair_Display } from "next/font/google";
+import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 
-const inter = Inter({
-  variable: "--font-inter",
+const geist = Geist({
+  variable: "--font-geist",
   subsets: ["latin"],
 });
 
-const playfair = Playfair_Display({
-  variable: "--font-playfair",
+const geistMono = Geist_Mono({
+  variable: "--font-geist-mono",
   subsets: ["latin"],
-});
-
-// Wordmark font for the navbar logo
-const orbitron = Orbitron({
-  variable: "--font-orbitron",
-  subsets: ["latin"],
-  weight: ["700", "800"],
 });
 
 export const metadata: Metadata = {
@@ -25,7 +18,7 @@ export const metadata: Metadata = {
     template: "%s | Htet Aung Linn",
   },
   description:
-    "I'm a passionate Software Engineer building high-performance web applications that drive business growth.",
+    "Full-stack engineer in Bangkok building web products with Next.js, Node.js and TypeScript.",
   keywords: [
     "Htet Aung Linn",
     "Htet Aung Linn portfolio",
@@ -72,7 +65,7 @@ export const metadata: Metadata = {
     url: "https://htet-aung-linn-portfolio.vercel.app",
     title: "Htet Aung Linn | Full Stack Developer & Software Engineer",
     description:
-      "I'm a passionate Software Engineer building high-performance web applications that drive business growth.",
+      "Full-stack engineer in Bangkok building web products with Next.js, Node.js and TypeScript.",
     siteName: "Htet Aung Linn Portfolio",
     images: [
       {
@@ -87,7 +80,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Htet Aung Linn | Full Stack Developer & Software Engineer",
     description:
-      "I'm a passionate Software Engineer building high-performance web applications that drive business growth.",
+      "Full-stack engineer in Bangkok building web products with Next.js, Node.js and TypeScript.",
     images: ["/profile.jpg"],
   },
   robots: {
@@ -144,7 +137,7 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
       </head>
-      <body className={`${inter.variable} ${playfair.variable} ${orbitron.variable} antialiased`}>
+      <body className={`${geist.variable} ${geistMono.variable} antialiased`}>
         {children}
       </body>
     </html>
